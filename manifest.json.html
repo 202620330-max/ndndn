@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>냉장고를 부탁해 | 레시피 추천</title>
+<style>
+:root{--green:#243d32;--light:#edf4ed;--accent:#477a59;--text:#243329;--muted:#718078}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f3;color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:760px;margin:28px auto;padding:0 16px 32px}
+.site{background:white;border:1px solid #e0e8df;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #243d3210}
+.hero{background:var(--green);color:white;padding:28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:12px;background:#42644e;padding:6px 10px;border-radius:30px}
+h1{font-size:30px;margin:26px 0 8px}
+.hero p{color:#d8e7d8;margin:0}
+.hero .tagline{margin-top:18px;color:white;font-weight:600}
+.content{padding:26px}
+h2{font-size:20px;margin:0 0 10px}
+.help{font-size:14px;color:var(--muted);margin:0 0 12px}
+textarea{width:100%;min-height:90px;padding:13px;border:1px solid #ccd8cd;border-radius:12px;font:inherit;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.chip{border:0;border-radius:20px;padding:8px 12px;background:#edf2ed;color:#35533d;cursor:pointer}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:650;margin-bottom:10px}
+.options{display:flex;flex-wrap:wrap;gap:10px 18px}
+label{font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+input[type=radio]{accent-color:var(--accent)}
+.primary{width:100%;border:0;border-radius:12px;padding:15px;background:var(--green);color:white;font-size:16px;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+hr{border:0;border-top:1px solid #e5ebe5;margin:25px 0}
+.results{margin-top:26px}
+.result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.count{font-size:12px;color:#356347;background:#eaf4eb;padding:6px 10px;border-radius:20px}
+.recipe{border:1px solid #e0e8df;border-radius:15px;padding:16px;margin:12px 0}
+.recipe h3{font-size:18px;margin:0 0 6px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.recipe p{font-size:14px;margin:8px 0}
+.have{color:#36734a}.missing{color:#777}
+.secondary{width:100%;border:1px solid #ccd8cd;background:white;color:#314b38;border-radius:10px;padding:10px;margin-top:10px;font-weight:600;cursor:pointer}
+.steps{border-top:1px solid #e5ebe5;margin-top:14px;padding-top:12px}
+.steps ol{padding-left:22px;font-size:14px;line-height:1.8}
+.empty{background:#f1f4f1;border-radius:12px;padding:20px;text-align:center;color:#68756b}
+footer{background:var(--green);color:#d8e7d8;padding:22px 26px;font-size:14px}
+footer strong{display:block;color:white;font-size:18px;margin-bottom:7px}
+@media(max-width:520px){main{margin:12px auto;padding:0 10px 20px}.hero{padding:22px}.content{padding:20px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+<div class="site">
+<header class="hero">
+  <div class="top"><strong>🥬 냉장고를 부탁해</strong><span class="pill">RECIPE FINDER</span></div>
+  <h1>오늘 뭐 먹지?</h1>
+  <p>냉장고 속 재료로 만드는 나만의 레시피</p>
+  <p class="tagline">버려지는 식재료는 줄이고, 맛있는 한 끼는 늘리고!</p>
+</header>
+<section class="content">
+  <h2>01. 냉장고 재료 입력하기</h2>
+  <p class="help">가지고 있는 식재료를 쉼표(,)로 구분해서 입력해 주세요.</p>
+  <textarea id="ingredients" placeholder="예: 밥, 계란, 김치, 양파">밥, 계란, 김치, 대파</textarea>
+  <div class="chips" id="chips"></div>
+  <hr>
+  <h2>02. 원하는 조건 선택하기</h2>
+  <fieldset>
+    <legend>음식 종류</legend>
+    <div class="options" id="cuisine-options">
+      <label><input type="radio" name="cuisine" value="전체" checked> 전체</label>
+      <label><input type="radio" name="cuisine" value="한식"> 한식</label>
+      <label><input type="radio" name="cuisine" value="양식"> 양식</label>
+      <label><input type="radio" name="cuisine" value="중식"> 중식</label>
+      <label><input type="radio" name="cuisine" value="일식"> 일식</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>조리 시간</legend>
+    <div class="options">
+      <label><input type="radio" name="time" value="10"> 10분 이내</label>
+      <label><input type="radio" name="time" value="15"> 15분 이내</label>
+      <label><input type="radio" name="time" value="20"> 20분 이내</label>
+      <label><input type="radio" name="time" value="30" checked> 30분 이내</label>
+    </div>
+  </fieldset>
+  <button class="primary" id="search">🔎 메뉴 추천받기</button>
+  <section class="results" id="results" aria-live="polite"></section>
+</section>
+<footer><strong>🌱 우리의 작은 실천</strong>냉장고 속 남은 식재료를 활용하면 음식물 쓰레기를 줄이고 식비도 절약할 수 있어요!<br>오늘도 알뜰하고 맛있는 한 끼를 만들어 보세요.</footer>
+</div>
+</main>
+<script>
+const recipes=[
+{name:"김치볶음밥",cuisine:"한식",time:15,ingredients:["밥","김치","계란","대파"],extra:["참기름"],steps:["김치와 대파를 먹기 좋은 크기로 썬다.","팬에 기름을 두르고 대파와 김치를 볶는다.","밥을 넣고 골고루 볶는다.","계란 프라이를 올리면 완성!"],desc:"간단하고 든든하게 먹을 수 있는 한식 메뉴",emoji:"🍚"},
+{name:"계란볶음밥",cuisine:"중식",time:10,ingredients:["밥","계란","대파"],extra:["간장","당근"],steps:["계란을 풀어 준비한다.","팬에 계란을 넣고 스크램블한다.","밥과 대파를 넣고 함께 볶는다.","간장으로 간을 맞춘다."],desc:"짧은 시간 안에 만들 수 있는 간단한 요리",emoji:"🍳"},
+{name:"토마토 파스타",cuisine:"양식",time:25,ingredients:["파스타면","토마토","마늘","양파"],extra:["토마토소스","올리브유"],steps:["끓는 물에 파스타면을 삶는다.","팬에 마늘과 양파를 볶는다.","토마토와 소스를 넣고 끓인다.","삶은 면을 넣고 잘 섞는다."],desc:"상큼한 토마토소스를 활용한 파스타",emoji:"🍝"},
+{name:"참치마요 덮밥",cuisine:"한식",time:10,ingredients:["밥","참치","계란"],extra:["마요네즈","김가루"],steps:["참치의 기름을 제거한다.","계란을 취향에 맞게 조리한다.","밥 위에 참치와 계란을 올린다.","마요네즈와 김가루를 뿌린다."],desc:"재료가 간단하고 맛있는 한 그릇 요리",emoji:"🍱"},
+{name:"감자전",cuisine:"한식",time:20,ingredients:["감자","소금"],extra:["식용유","양파"],steps:["감자를 깨끗하게 씻어 간다.","소금을 약간 넣고 섞는다.","팬에 기름을 두르고 반죽을 얇게 편다.","앞뒤로 노릇하게 부친다."],desc:"바삭하고 고소한 감자 요리",emoji:"🥔"},
+{name:"오믈렛",cuisine:"양식",time:15,ingredients:["계란","우유","양파"],extra:["치즈","버터"],steps:["계란과 우유를 섞는다.","양파를 잘게 썰어 볶는다.","계란물을 팬에 붓는다.","반숙 상태에서 접어 익힌다."],desc:"부드럽고 고소한 달걀 요리",emoji:"🍳"},
+{name:"두부조림",cuisine:"한식",time:20,ingredients:["두부","간장","대파"],extra:["고춧가루","설탕"],steps:["두부를 먹기 좋은 크기로 자른다.","팬에 두부를 앞뒤로 굽는다.","간장과 양념을 섞어 넣는다.","양념이 배도록 졸인다."],desc:"밥과 잘 어울리는 담백한 반찬",emoji:"🥘"},
+{name:"볶음우동",cuisine:"일식",time:15,ingredients:["우동면","양파","대파"],extra:["간장","양배추"],steps:["양파와 대파를 썬다.","팬에 채소를 볶는다.","우동면을 넣고 함께 볶는다.","간장으로 간을 맞춘다."],desc:"쫄깃한 면과 채소가 어우러진 요리",emoji:"🍜"}
+];
+const quick=["밥","계란","김치","감자","양파","두부","대파","참치"];
+const input=document.getElementById("ingredients"),results=document.getElementById("results");
+document.getElementById("chips").innerHTML=quick.map(x=>`<button class="chip" type="button" data-item="${x}">+ ${x}</button>`).join("");
+document.getElementById("chips").addEventListener("click",e=>{const item=e.target.dataset.item;if(!item)return;const list=input.value.split(",").map(x=>x.trim()).filter(Boolean);if(!list.includes(item)){list.push(item);input.value=list.join(", ");}});
+function selected(name){return document.querySelector(`input[name="${name}"]:checked`).value;}
+document.getElementById("search").addEventListener("click",()=>{
+ const pantry=input.value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+ if(!pantry.length){results.innerHTML='<div class="empty">식재료를 한 가지 이상 입력해 주세요.</div>';return;}
+ const cuisine=selected("cuisine"),maxTime=Number(selected("time"));
+ const found=recipes.map(r=>({...r,matched:r.ingredients.filter(x=>pantry.includes(x.toLowerCase())),missing:r.ingredients.filter(x=>!pantry.includes(x.toLowerCase()))}))
+ .filter(r=>r.matched.length>0&&(cuisine==="전체"||r.cuisine===cuisine)&&r.time<=maxTime)
+ .sort((a,b)=>b.matched.length-a.matched.length);
+ if(!found.length){results.innerHTML='<div class="empty"><div style="font-size:30px">🥲</div><strong>조건에 맞는 메뉴가 없어요.</strong><br>재료를 더 입력하거나 음식 종류와 조리 시간을 변경해 보세요!</div>';return;}
+ results.innerHTML=`<div class="result-head"><h2>03. 추천 메뉴</h2><span class="count">${found.length}개 메뉴</span></div>`+found.map((r,i)=>`
+ <article class="recipe">
+  <h3>${r.emoji} ${r.name}</h3><div class="meta">${r.cuisine} · 약 ${r.time}분 · 재료 보유율 ${Math.round(r.matched.length/r.ingredients.length*100)}%</div>
+  <p>${r.desc}</p><p class="have"><strong>보유 재료:</strong> ${r.matched.join(", ")}</p>
+  <p class="missing"><strong>추가 재료:</strong> ${r.missing.length?r.missing.join(", "):"필요한 재료가 모두 있어요!"}</p>
+  <button class="secondary" type="button" aria-expanded="false" data-recipe="${i}">조리법 확인하기</button>
+  <div class="steps" hidden><strong>필요한 재료</strong><p>${r.ingredients.join(", ")}</p><strong>만드는 방법</strong><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>${r.extra.length?`<p class="missing">추가하면 좋은 재료: ${r.extra.join(", ")}</p>`:""}</div>
+ </article>`).join("");
+ results.querySelectorAll("[data-recipe]").forEach(btn=>btn.addEventListener("click",()=>{
+   const panel=btn.nextElementSibling,open=panel.hidden;panel.hidden=!open;btn.textContent=open?"조리법 닫기":"조리법 확인하기";btn.setAttribute("aria-expanded",String(open));
+ }));
+});
+</script>
+</body>
+</html>

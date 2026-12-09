@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냉장고 파먹기 - 메뉴 추천</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#20352c;background:#f5f7f3}
+*{box-sizing:border-box}body{margin:0;padding:20px}.app{max-width:850px;margin:auto;background:white;border:1px solid #e0e7df;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #20352c0d}
+header{background:#203d32;color:white;padding:26px}header h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#d9e8d9}
+main{padding:22px}h2{font-size:20px;margin:4px 0 14px}label{font-weight:650;display:block;margin:14px 0 7px}
+textarea,select{width:100%;font:inherit;padding:12px;border:1px solid #cbd6cb;border-radius:12px;background:white;color:inherit}
+button{font:inherit;border:1px solid #cbd6cb;border-radius:999px;padding:9px 14px;background:white;color:#20352c;cursor:pointer}
+button:hover{filter:brightness(.96)}button.active,.primary{background:#203d32;color:white;border-color:#203d32}.primary{width:100%;border-radius:12px;padding:13px;margin-top:15px;font-weight:700}
+.samples,.filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.filters{align-items:center}.filters label{margin:0;font-weight:500}
+hr{border:0;border-top:1px solid #e5ebe4;margin:24px 0}.count{color:#617166;font-size:14px}.recipe{border:1px solid #e0e7df;border-radius:16px;padding:16px;margin:12px 0}.recipe-head{display:flex;gap:12px;align-items:center}.emoji{width:58px;height:58px;border-radius:13px;background:#f0f4ee;display:grid;place-items:center;font-size:30px;flex-shrink:0}.recipe-title{font-size:18px;font-weight:750}.muted{color:#68776d;font-size:13px;margin-top:4px}.recipe-head .grow{flex:1}.ingredients{font-size:14px;line-height:1.65;margin-top:12px}.good{color:#28734a}.missing{color:#8a6330}.steps{line-height:1.8;padding-left:22px}.tip{background:#f3f6f1;padding:12px;border-radius:10px;font-size:14px}.empty{padding:25px;text-align:center;background:#f3f6f1;border-radius:14px;color:#68776d}
+footer{padding:18px 22px;background:#f3f6f1;color:#68776d;font-size:13px}
+@media(max-width:520px){body{padding:8px}.app{border-radius:16px}header,main{padding:18px}.recipe-head{align-items:flex-start}.recipe-head button{padding:7px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>🥬 냉장고 파먹기</h1><p>냉장고 속 재료로 오늘의 메뉴를 찾아보세요!</p></header>
+<main>
+<section>
+<h2>1. 냉장고 속 재료 입력</h2>
+<p class="muted">재료를 쉼표로 구분해 입력하세요. 예: 달걀, 두부, 양파, 김치</p>
+<textarea id="ingredients" rows="3" placeholder="예: 달걀, 양파, 대파, 밥, 김치">달걀, 양파, 대파, 밥, 김치</textarea>
+<div class="samples">
+<button data-sample="달걀, 양파, 대파, 밥, 김치">🍳 기본 재료</button>
+<button data-sample="두부, 애호박, 양파, 된장">🥘 된장찌개 재료</button>
+<button data-sample="닭고기, 감자, 당근, 양파">🍗 닭고기와 채소</button>
+<button data-sample="식빵, 달걀, 우유">🍞 토스트 재료</button>
+</div>
+</section>
+<hr>
+<section>
+<h2>2. 메뉴 조건 선택</h2>
+<label for="category">음식 종류</label>
+<select id="category"><option>전체</option><option>한식</option><option>양식</option><option>중식</option></select>
+<label for="time">조리 시간</label>
+<select id="time"><option value="all">전체</option><option value="10">10분 이내</option><option value="15">15분 이내</option><option value="20">20분 이내</option></select>
+<div class="filters"><label><input type="checkbox" id="onlyPossible"> 필수 재료를 모두 가지고 있는 메뉴만 보기</label></div>
+<button class="primary" id="recommend">🔎 메뉴 추천받기</button>
+</section>
+<hr>
+<section>
+<h2>오늘의 추천 메뉴 <span class="count" id="count"></span></h2>
+<div id="results" aria-live="polite"></div>
+</section>
+</main>
+<footer>재료와 등록된 레시피를 비교해 추천합니다. 소금, 식용유 등 조미료는 추가로 필요할 수 있어요.</footer>
+</div>
+<script>
+const recipes = [
+{id:1,name:"김치볶음밥",category:"한식",time:15,ingredients:["밥","김치","양파","대파"],extra:["식용유","간장"],steps:["김치와 양파를 잘게 썬다.","팬에 식용유를 두르고 김치와 양파를 볶는다.","밥을 넣고 간장으로 간을 맞춘다.","대파를 넣고 골고루 볶아 완성한다."],tip:"달걀 프라이를 올리면 더욱 맛있어요.",emoji:"🍳"},
+{id:2,name:"계란볶음밥",category:"한식",time:10,ingredients:["밥","달걀","대파"],extra:["식용유","소금","간장"],steps:["대파를 잘게 썬다.","팬에 기름을 두르고 대파를 볶는다.","달걀을 넣어 저어가며 익힌다.","밥을 넣고 간장과 소금으로 간한다."],tip:"찬밥을 사용하면 고슬고슬하게 만들기 좋아요.",emoji:"🍚"},
+{id:3,name:"계란말이",category:"한식",time:10,ingredients:["달걀","대파","양파"],extra:["소금","식용유"],steps:["달걀을 풀고 잘게 썬 채소를 섞는다.","소금을 조금 넣는다.","기름을 두른 팬에 달걀물을 얇게 붓는다.","반쯤 익으면 말아가며 익힌다."],tip:"당근이나 치즈를 추가해도 좋아요.",emoji:"🥚"},
+{id:4,name:"김치전",category:"한식",time:15,ingredients:["김치","양파"],extra:["밀가루","물","식용유"],steps:["김치와 양파를 잘게 썬다.","밀가루와 물을 섞어 반죽한다.","김치를 넣고 골고루 섞는다.","기름을 두른 팬에 얇게 펴서 앞뒤로 노릇하게 굽는다."],tip:"김칫국물을 조금 넣으면 감칠맛이 좋아져요.",emoji:"🥞"},
+{id:5,name:"프렌치토스트",category:"양식",time:10,ingredients:["달걀","우유","식빵"],extra:["버터","설탕"],steps:["달걀과 우유를 섞는다.","식빵을 달걀물에 앞뒤로 적신다.","버터를 두른 팬에서 양면을 노릇하게 굽는다.","기호에 따라 설탕을 뿌린다."],tip:"우유가 없다면 달걀만 사용해도 돼요.",emoji:"🍞"},
+{id:6,name:"양파 계란국",category:"한식",time:10,ingredients:["달걀","양파","대파"],extra:["물","국간장","소금"],steps:["양파를 얇게 썰고 대파를 다진다.","물을 끓이고 양파를 넣어 익힌다.","풀어 놓은 달걀을 천천히 둘러 넣는다.","국간장과 소금으로 간하고 대파를 넣는다."],tip:"멸치 육수를 사용하면 국물 맛이 더 깊어져요.",emoji:"🥣"},
+{id:7,name:"참치마요 덮밥",category:"한식",time:10,ingredients:["밥"],extra:["참치캔","마요네즈","간장"],steps:["참치의 기름을 적당히 뺀다.","밥을 그릇에 담는다.","참치를 올리고 마요네즈와 간장을 뿌린다.","김가루나 달걀을 곁들인다."],tip:"집에 있는 김치나 대파를 곁들여도 좋아요.",emoji:"🍱"},
+{id:8,name:"토마토 달걀볶음",category:"중식",time:10,ingredients:["달걀","토마토"],extra:["식용유","소금","설탕"],steps:["토마토를 먹기 좋은 크기로 썬다.","달걀을 풀어 부드럽게 볶은 뒤 잠시 꺼낸다.","토마토를 볶아 즙이 나오면 간을 한다.","달걀을 다시 넣고 가볍게 섞는다."],tip:"밥과 함께 먹으면 든든한 한 끼가 돼요.",emoji:"🍅"},
+{id:9,name:"양파 볶음 덮밥",category:"한식",time:12,ingredients:["밥","양파"],extra:["간장","설탕","식용유"],steps:["양파를 얇게 썬다.","팬에 양파를 볶아 부드럽게 만든다.","간장과 설탕, 물을 조금 넣고 졸인다.","밥 위에 올려 완성한다."],tip:"달걀 프라이나 고기를 추가하면 더 든든해요.",emoji:"🍛"},
+{id:10,name:"야채 달걀찜",category:"한식",time:15,ingredients:["달걀","양파","대파"],extra:["물","소금"],steps:["달걀을 풀고 물과 소금을 섞는다.","양파와 대파를 잘게 썰어 넣는다.","내열 용기에 담고 뚜껑을 덮는다.","약불로 찌거나 전자레인지에서 익을 때까지 가열한다."],tip:"전자레인지 조리 시 용기의 여유 공간을 남기세요.",emoji:"🍮"},
+{id:11,name:"김치 달걀볶음",category:"한식",time:10,ingredients:["김치","달걀","대파"],extra:["식용유","참기름"],steps:["김치와 대파를 잘게 썬다.","팬에 김치를 볶는다.","달걀을 넣어 함께 익힌다.","대파와 참기름을 넣어 마무리한다."],tip:"밥반찬이나 덮밥 재료로 활용하기 좋아요.",emoji:"🥘"},
+{id:12,name:"양파 파스타",category:"양식",time:20,ingredients:["양파"],extra:["파스타면","마늘","올리브유","소금"],steps:["파스타면을 소금물에 삶는다.","양파와 마늘을 썰어 올리브유에 볶는다.","삶은 면과 면수를 조금 넣고 섞는다.","소금으로 간을 맞춘다."],tip:"치즈나 후추가 있으면 풍미를 더할 수 있어요.",emoji:"🍝"},
+{id:13,name:"된장찌개",category:"한식",time:20,ingredients:["두부","애호박","양파"],extra:["된장","물","마늘"],steps:["두부와 애호박, 양파를 먹기 좋게 썬다.","냄비에 물과 된장을 풀어 끓인다.","채소를 넣고 익힌 뒤 두부를 넣는다.","재료가 익을 때까지 끓여 완성한다."],tip:"감자나 버섯이 있으면 함께 넣어도 좋아요.",emoji:"🍲"},
+{id:14,name:"야채 닭볶음",category:"한식",time:20,ingredients:["닭고기","감자","당근","양파"],extra:["간장","마늘","설탕"],steps:["닭고기와 채소를 먹기 좋게 썬다.","냄비에 닭고기와 물, 양념을 넣고 끓인다.","감자와 당근, 양파를 넣는다.","닭고기 속까지 완전히 익히고 채소가 부드러워질 때까지 조린다."],tip:"닭고기는 속까지 충분히 익혀 주세요.",emoji:"🍗"}
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase();
+function getPantry(){return $("ingredients").value.split(/[,，\n、]+/).map(norm).filter(Boolean)}
+function hasItem(pantry,item){return pantry.some(p=>p===norm(item)||p.includes(norm(item))||norm(item).includes(p))}
+function render(){
+ const pantry=getPantry(), category=$("category").value, time=$("time").value, only=$("onlyPossible").checked;
+ const list=recipes.map(r=>({...r,matched:r.ingredients.filter(i=>hasItem(pantry,i)),missing:r.ingredients.filter(i=>!hasItem(pantry,i))}))
+ .filter(r=>pantry.length&&r.matched.length&&(category==="전체"||r.category===category)&&(time==="all"||r.time<=Number(time))&&(!only||!r.missing.length))
+ .sort((a,b)=>b.matched.length-a.matched.length||a.missing.length-b.missing.length);
+ $("count").textContent=`(${list.length}개)`;
+ const root=$("results");
+ if(!pantry.length){root.innerHTML='<div class="empty">재료를 입력하면 만들 수 있는 메뉴를 추천해 드려요.</div>';return}
+ if(!list.length){root.innerHTML='<div class="empty">조건에 맞는 메뉴가 없어요. 재료를 더 입력하거나 필터를 바꿔 보세요.</div>';return}
+ root.innerHTML=list.map(r=>`<article class="recipe">
+ <div class="recipe-head"><div class="emoji">${r.emoji}</div><div class="grow"><div class="recipe-title">${r.name}</div><div class="muted">${r.category} · 약 ${r.time}분 · 보유 재료 ${r.matched.length}/${r.ingredients.length}</div></div><button class="details" data-id="${r.id}">조리법 보기</button></div>
+ <div class="ingredients"><div class="good">✓ 보유 재료: ${r.matched.join(", ")}</div><div class="${r.missing.length?'missing':'good'}">${r.missing.length?'추가 필요: '+r.missing.join(", "):'필수 재료를 모두 갖추고 있어요!'}</div></div>
+ <div class="recipe-detail" id="detail-${r.id}" hidden><hr><strong>만드는 방법</strong><ol class="steps">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="tip">💡 요리 팁: ${r.tip}</div><p class="muted">조미료 등은 별도로 필요할 수 있어요.</p></div>
+ </article>`).join("");
+ root.querySelectorAll(".details").forEach(btn=>btn.addEventListener("click",()=>{const d=$("detail-"+btn.dataset.id);d.hidden=!d.hidden;btn.textContent=d.hidden?"조리법 보기":"접기"}));
+}
+document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click",()=>{$("ingredients").value=b.dataset.sample;render()}));
+["recommend","category","time","onlyPossible"].forEach(id=>$(id).addEventListener(id==="recommend"?"click":"change",render));
+$("ingredients").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
